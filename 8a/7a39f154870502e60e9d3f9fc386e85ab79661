@@ -1,0 +1,16 @@
+PROJECT_GLOSSARY.md
+  h_a390bb826605cb 1-189
+PROJECT_MEMORY.md
+  h_a390bb826605cb 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "8a7a39f154870502e60e9d3f9fc386e85ab79661",
+  "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  }
+}
