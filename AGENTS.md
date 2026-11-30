@@ -1,5 +1,7 @@
 # Agent Kit 协作说明
 
+> 项目整体技术框架请先阅读：[PROJECT_MEMORY.md](PROJECT_MEMORY.md)。该文件记录仓库边界、Runtime/Gate/RAG/TestRun 关系、当前进行中的 Durable TestRun 设计及常用地址；本文件的规则优先级更高。
+
 - 始终使用简体中文回答。
 - 函数、变量及复杂业务逻辑添加中文注释。
 - 默认不做字段兜底；如需兜底，说明原因。
