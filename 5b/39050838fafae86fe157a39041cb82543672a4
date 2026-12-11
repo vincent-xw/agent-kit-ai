@@ -1,0 +1,24 @@
+packages/core/src/contracts.ts
+  h_a390bb826605cb 13,15,26
+packages/core/src/errors.ts
+  h_a390bb826605cb 17
+packages/core/src/harness.test.ts
+  h_a390bb826605cb 2906-2943
+packages/core/src/harness.ts
+  h_a390bb826605cb 667-668,778,788-797,827
+packages/core/src/llm-client.test.ts
+  h_a390bb826605cb 296,483,513,547,721-751
+packages/core/src/llm-client.ts
+  h_a390bb826605cb 319,321-325,327-329,348,351,1101,1120,1138-1139,1169-1170,1220,1227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "5b39050838fafae86fe157a39041cb82543672a4",
+  "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  }
+}
