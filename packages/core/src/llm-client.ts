@@ -316,10 +316,17 @@ function parseToolCall(raw: unknown, index: number): ToolCall | null {
 /** 从 OpenAI 响应中提取最终文本或本轮全部工具调用；结构不合法时返回 null。 */
 function extractResult(payload: unknown): LlmResult | null {
   if (typeof payload !== 'object' || payload === null) return null
-  const record = payload as { choices?: unknown }
+  const record = payload as { choices?: unknown; finish_reason?: unknown }
   if (!Array.isArray(record.choices) || record.choices.length === 0) return null
-  const message = (record.choices[0] as { message?: { content?: unknown; tool_calls?: unknown; reasoning_content?: unknown } } | undefined)?.message
+  const choice = record.choices[0] as {
+    message?: { content?: unknown; tool_calls?: unknown; reasoning_content?: unknown }
+    finish_reason?: unknown
+  } | undefined
+  const message = choice?.message
   if (!message) return null
+  // OpenAI 兼容端点可能把 finish_reason 放在 choice 内，也可能放在顶层；两者都读，后者兜底。
+  const finishReason = typeof choice.finish_reason === 'string' ? choice.finish_reason
+    : typeof record.finish_reason === 'string' ? record.finish_reason : null
   // DeepSeek 等模型在 message.reasoning_content 里返回思考链，透传给 UI 展示。
   const reasoning = typeof message.reasoning_content === 'string' && message.reasoning_content.trim()
     ? message.reasoning_content
@@ -338,9 +345,10 @@ function extractResult(payload: unknown): LlmResult | null {
       // OpenAI 兼容接口允许同一轮同时返回 content 和 tool_calls，正文需要与调用一起透传。
       ...(typeof message.content === 'string' && message.content ? { content: message.content } : {}),
       ...(reasoning ? { reasoning } : {}),
+      ...(finishReason ? { finishReason } : {}),
     }
   }
-  return { type: 'final', output: typeof message.content === 'string' ? message.content : '', ...(reasoning ? { reasoning } : {}) }
+  return { type: 'final', output: typeof message.content === 'string' ? message.content : '', ...(reasoning ? { reasoning } : {}), ...(finishReason ? { finishReason } : {}) }
 }
 
 function parseUsage(payload: unknown): Pick<LlmTraceEvent, 'promptTokens' | 'completionTokens' | 'totalTokens' | 'cacheHitTokens' | 'cacheMissTokens'> {
@@ -1090,7 +1098,7 @@ async function completeStream(
           attempt: attemptNumber,
           httpStatus: response.status,
           ...(responseHeadersSnapshot ? { responseHeaders: responseHeadersSnapshot } : {}),
-          responseBody: { content_length: acc.content.length, tool_calls: acc.toolCalls.size, finish_reason: acc.finishReason },
+          responseBody: { content_length: acc.content.length, tool_calls: acc.toolCalls.size, finish_reason: acc.finishReason, responseParseStatus: 'sse' },
           responseBytes,
           responseParseStatus: 'sse',
           durationMs: Date.now() - startedAt,
@@ -1109,7 +1117,7 @@ async function completeStream(
         attempt: attemptNumber,
         httpStatus: response.status,
         ...(responseHeadersSnapshot ? { responseHeaders: responseHeadersSnapshot } : {}),
-        responseBody: { content_length: acc.content.length, tool_calls: acc.toolCalls.size, finish_reason: acc.finishReason },
+        responseBody: { content_length: acc.content.length, tool_calls: acc.toolCalls.size, finish_reason: acc.finishReason, responseParseStatus: 'sse' },
         responseBytes,
         responseParseStatus: 'sse',
         durationMs: Date.now() - startedAt,
@@ -1127,6 +1135,8 @@ async function completeStream(
 }
 
 interface StreamChunk {
+  /** 部分兼容端点把 finish_reason 放在 SSE 事件顶层。 */
+  finish_reason?: string | null
   choices?: Array<{
     delta?: {
       content?: string
@@ -1156,6 +1166,8 @@ function processStreamChunk(
     acc.usage = chunk.usage
   }
   const choice = chunk.choices?.[0]
+  // 先读顶层 finish_reason，兼容部分代理把终止原因放在 SSE 事件根对象的情况。
+  if (chunk.finish_reason) acc.finishReason = chunk.finish_reason
   if (!choice) return
   if (choice.finish_reason) acc.finishReason = choice.finish_reason
 
@@ -1205,12 +1217,14 @@ function assembleStreamResult(acc: StreamAccumulator): LlmResult {
       // 流式响应中可能先产生正文再产生工具调用，保留已累计的正文供历史恢复。
       ...(acc.content ? { content: acc.content } : {}),
       ...(acc.reasoning ? { reasoning: acc.reasoning } : {}),
+      ...(acc.finishReason ? { finishReason: acc.finishReason } : {}),
     }
   }
   return {
     type: 'final',
     output: acc.content,
     ...(acc.reasoning ? { reasoning: acc.reasoning } : {}),
+    ...(acc.finishReason ? { finishReason: acc.finishReason } : {}),
   }
 }
 

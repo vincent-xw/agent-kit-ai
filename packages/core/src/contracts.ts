@@ -10,9 +10,9 @@ export type ToolCall = { callId: string; toolName: string; input: unknown }
  * 复数形态是必需的——模型可以在一轮内发起多个调用，只取第一个会静默丢弃其余调用。
  */
 export type LlmResult =
-  | { type: 'final'; output: unknown; reasoning?: string }
+  | { type: 'final'; output: unknown; reasoning?: string; finishReason?: string | null }
   // 模型可能在发起工具调用前先输出说明文字；不能因本轮有 tool_calls 就丢掉这段正文。
-  | { type: 'tool_calls'; calls: ToolCall[]; content?: string; reasoning?: string }
+  | { type: 'tool_calls'; calls: ToolCall[]; content?: string; reasoning?: string; finishReason?: string | null }
 
 export type HarnessNotice = {
   toolName: string
@@ -23,7 +23,7 @@ export type HarnessNotice = {
 }
 /** Harness 对外结果：最终输出，或需要远端 Tool Host 执行的挂起调用集合。 */
 export type HarnessResult =
-  | { type: 'final'; output: unknown; reasoning?: string }
+  | { type: 'final'; output: unknown; reasoning?: string; finishReason?: string | null }
   | { type: 'pending_tool_calls'; calls: Array<{ callId: string; toolName: string; input: unknown }> }
   | { type: 'step_done'; notices?: HarnessNotice[] }
 

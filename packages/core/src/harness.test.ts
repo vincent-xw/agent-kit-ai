@@ -2903,3 +2903,41 @@ describe('AgentHarness 工具调用标记泄漏', () => {
     expect(String(history.at(-1)?.content)).toContain('无法解析的工具调用格式')
   })
 })
+
+
+describe('length finishReason 截断处理', () => {
+  it('首次 length 自动续写一次并返回续写结果', async () => {
+    let calls = 0
+    const requests: LlmRequest[] = []
+    const harness = createAgentHarness({
+      llm: { complete: async (request) => {
+        requests.push(request)
+        calls += 1
+        return calls === 1
+          ? { type: 'final', output: '被截断', finishReason: 'length' }
+          : { type: 'final', output: '完整回答', finishReason: 'stop' }
+      } },
+      sessions: createMemorySessionStore(), tools: createToolRegistry(), maxSteps: 3,
+    })
+    await expect(harness.run({ sessionId: 'length-once', input: '回答', context: {} })).resolves.toMatchObject({
+      type: 'final', output: '完整回答', finishReason: 'stop',
+    })
+    expect(requests).toHaveLength(2)
+    expect(JSON.stringify(requests[1]?.messages)).toContain('你的输出被截断了')
+  })
+
+  it('连续 length 两次停止并抛出 LLM_OUTPUT_TRUNCATED', async () => {
+    let calls = 0
+    const harness = createAgentHarness({
+      llm: { complete: async () => {
+        calls += 1
+        return { type: 'final', output: '仍然截断', finishReason: 'length' }
+      } },
+      sessions: createMemorySessionStore(), tools: createToolRegistry(), maxSteps: 3,
+    })
+    await expect(harness.run({ sessionId: 'length-twice', input: '回答', context: {} })).rejects.toMatchObject({
+      code: 'LLM_OUTPUT_TRUNCATED',
+    })
+    expect(calls).toBe(2)
+  })
+})

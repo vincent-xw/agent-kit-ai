@@ -293,7 +293,7 @@ describe('LlmClient', () => {
     })))
 
     const client = createLlmClient({ ...baseConfig, onDelta: () => {} })
-    await expect(client.complete({ context: {}, messages: [] })).resolves.toEqual({ type: 'final', output: '完成' })
+    await expect(client.complete({ context: {}, messages: [] })).resolves.toEqual({ type: 'final', output: '完成', finishReason: 'stop' })
     expect(readCount).toBe(1)
   })
 
@@ -480,6 +480,7 @@ describe('usage parsing', () => {
       calls: [{ callId: 'call-1', toolName: 'mobile_snapshot', input: {} }],
       content: '我来看看手机屏幕。',
       reasoning: '先看屏幕',
+      finishReason: 'tool_calls',
     })
   })
 
@@ -509,7 +510,7 @@ describe('usage parsing', () => {
     const client = createLlmClient({ apiKey: 'k', baseUrl: 'http://localhost', model: 'm', trace: (e) => events.push(e), onDelta: () => {} })
     const result = await client.complete({ context: {}, messages: [{ role: 'user', content: 'hi' }] })
 
-    expect(result).toEqual({ type: 'final', output: '你好' })
+    expect(result).toEqual({ type: 'final', output: '你好', finishReason: 'stop' })
     const responseEvent = events.find((e) => e.phase === 'response')
     expect(responseEvent).toMatchObject({ promptTokens: 4, completionTokens: 2, totalTokens: 6 })
     expect(responseEvent?.responseBody).toMatchObject({ content_length: 2 })
@@ -543,6 +544,7 @@ describe('usage parsing', () => {
       type: 'tool_calls',
       calls: [{ callId: 'call-1', toolName: 'mobile_snapshot', input: {} }],
       content: '我先读取页面。',
+      finishReason: 'tool_calls',
     })
     expect(deltas).toContainEqual({ content: '我先读取页面。' })
   })
@@ -714,5 +716,36 @@ describe('bounded HTTP Trace', () => {
     expect(response?.responseBody).toMatchObject({ content_length: content.length })
     expect(JSON.stringify(response)).not.toContain(content)
     expect(Buffer.byteLength(JSON.stringify(response), 'utf8')).toBeLessThan(1024)
+  })
+})
+
+
+describe('finish_reason 兼容', () => {
+  it('流式顶层 finish_reason 也能识别', async () => {
+    const encoder = new TextEncoder()
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"finish_reason":"length","choices":[{"delta":{"content":"截断"}}]}\n\ndata: [DONE]\n\n'))
+        controller.close()
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, status: 200, headers: new Headers({ 'content-type': 'text/event-stream' }), body: stream,
+    })))
+    const client = createLlmClient({ ...baseConfig, onDelta: () => {} })
+    await expect(client.complete({ context: {}, messages: [] })).resolves.toMatchObject({
+      type: 'final', output: '截断', finishReason: 'length',
+    })
+  })
+
+  it.each([
+    { name: 'choice 内', payload: { choices: [{ message: { content: '完成' }, finish_reason: 'stop' }] }, expected: 'stop' },
+    { name: '顶层兜底', payload: { finish_reason: 'length', choices: [{ message: { content: '截断' } }] }, expected: 'length' },
+  ])('非流式 $name finish_reason 进入结果', async ({ payload, expected }) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(payload), {
+      status: 200, headers: { 'content-type': 'application/json' },
+    })))
+    const client = createLlmClient(baseConfig)
+    await expect(client.complete({ context: {}, messages: [] })).resolves.toMatchObject({ type: 'final', finishReason: expected })
   })
 })

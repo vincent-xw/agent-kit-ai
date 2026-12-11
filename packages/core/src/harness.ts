@@ -664,6 +664,8 @@ export function createAgentHarness(deps: AgentHarnessDependencies): AgentHarness
     // 泄漏的工具调用标记只纠正一次：多补只会把失败循环放大成无上限消耗。
     let pendingSystemNotice: string | undefined
     let toolMarkupRetries = 0
+    // length 是供应商截断信号，不是正常终态；同一 Harness 请求只允许自动续写一次。
+    let lengthRetries = 0
     const notices: HarnessNotice[] = []
     for (let step = 0; step < effectiveMaxSteps; step += 1) {
       const prompt = resolvePrompt(promptName)
@@ -773,6 +775,7 @@ export function createAgentHarness(deps: AgentHarnessDependencies): AgentHarness
           type: 'tool_calls',
           calls: result.calls,
           ...(result.reasoning !== undefined ? { reasoning: result.reasoning } : {}),
+          ...(result.finishReason !== undefined ? { finishReason: result.finishReason } : {}),
         }
       }
       if (pendingInput) {
@@ -782,6 +785,16 @@ export function createAgentHarness(deps: AgentHarnessDependencies): AgentHarness
       // 纠正指令只作用于紧接着的一次模型调用。
       pendingSystemNotice = undefined
 
+      if (result.type === 'final' && result.finishReason === 'length') {
+        if (lengthRetries >= 1) {
+          throw new AgentKitError('LLM_OUTPUT_TRUNCATED', '模型输出连续两次被截断，已停止自动续写')
+        }
+        lengthRetries += 1
+        // 保留远端已返回的截断片段不写入最终回答；只追加一次明确的续写指令。
+        history.push({ role: 'user', content: '继续，你的输出被截断了。请从断点继续并完成回答。', createdAt: new Date().toISOString() })
+        await deps.sessions.save(sessionId, history)
+        continue
+      }
       if (result.type === 'final') {
         // 模型偶尔把工具调用写成正文标记，provider 不会把它解析成 tool_calls。
         // 这类"抽风"通常只差一次重发：给一次纠正机会，让它用工具协议重发或直接文本回答。
@@ -811,7 +824,7 @@ export function createAgentHarness(deps: AgentHarnessDependencies): AgentHarness
           ...(result.reasoning ? { reasoning: result.reasoning } : {}),
           ...(signal ? { signal } : {}),
         })
-        return { type: 'final', output, ...(result.reasoning ? { reasoning: result.reasoning } : {}) }
+        return { type: 'final', output, ...(result.reasoning ? { reasoning: result.reasoning } : {}), ...(result.finishReason ? { finishReason: result.finishReason } : {}) }
       }
 
       // assistant 工具调用轮次先入库：执行前保存才能在工具阻塞或刷新时恢复完整上下文。
