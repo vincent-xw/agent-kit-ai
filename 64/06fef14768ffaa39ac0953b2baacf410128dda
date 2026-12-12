@@ -1,5 +1,5 @@
-examples/agent-runtime-bff
-  s_2a68b6072e3ad9::t_5ba9c03909cd50 1
+.gitignore
+  s_2a68b6072e3ad9::t_51f624929414a7 31-33
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -11,7 +11,7 @@ examples/agent-runtime-bff
       "agent_id": {
         "tool": "codex",
         "id": "01a0f65e-5ba4-7283-bc12-3fcf8838e767",
-        "model": "gpt-6-luna"
+        "model": "unknown"
       },
       "human_author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
     }
