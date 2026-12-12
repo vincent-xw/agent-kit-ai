@@ -10,7 +10,20 @@ docs/superpowers/specs/2026-11-17-two-worker-playwright-roulette-design.md
   "git_ai_version": "1.7.2",
   "base_commit_sha": "8d3c374cf40e3ed12f179625e47beaa80b560749",
   "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  },
   "sessions": {
+    "s_4c6fd21fda9ac8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208e4-9eb4-7922-a365-de436a52ee6f",
+        "model": "auto/deepseek-v4.1-flash"
+      },
+      "human_author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    },
     "s_9aa657f93a7c5b": {
       "agent_id": {
         "tool": "codex",
