@@ -1,6 +1,7 @@
 packages/core/src/context-compressor.test.ts
-  s_d0af7283a95c06::t_f0e54b18fc5d71 44,52,54-55,61,64-65,85,184-186
-  s_d0af7283a95c06::t_74ac73ccbb1638 191
+  s_fbc2d87bb821e1::t_4333b392eaf5df 44,54-55,61,64-65,85,184-186
+  s_fbc2d87bb821e1::t_6544fb4030fd8b 52
+  s_b31973bbc1077a::t_a82f10c3eb779f 191
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -8,11 +9,19 @@ packages/core/src/context-compressor.test.ts
   "base_commit_sha": "dd5e228a843e8050ce62ecbc03fbf1ea7e6345e0",
   "prompts": {},
   "sessions": {
-    "s_d0af7283a95c06": {
+    "s_b31973bbc1077a": {
       "agent_id": {
         "tool": "codex",
-        "id": "01a16153-a241-72d0-befd-36f9638f6d31",
-        "model": "gpt-6-luna"
+        "id": "01a1808b-89c6-73b1-a845-18629c51d631",
+        "model": "unknown"
+      },
+      "human_author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    },
+    "s_fbc2d87bb821e1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a176eb-b446-7680-8465-5aa762eb0166",
+        "model": "gpt-6.1-sol"
       },
       "human_author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
     }
