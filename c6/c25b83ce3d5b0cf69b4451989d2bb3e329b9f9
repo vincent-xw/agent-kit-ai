@@ -1,0 +1,17 @@
+pnpm-lock.yaml
+  h_a390bb826605cb 53-55,1641-1644,3792
+  h_a390bb826605cb 3793
+examples/agent-runtime-bff
+  h_a390bb826605cb 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "c6c25b83ce3d5b0cf69b4451989d2bb3e329b9f9",
+  "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  }
+}
