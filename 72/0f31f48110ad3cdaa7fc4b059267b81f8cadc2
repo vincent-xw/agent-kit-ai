@@ -6,6 +6,11 @@ examples/agent-runtime-bff
   "git_ai_version": "1.7.2",
   "base_commit_sha": "720f31f48110ad3cdaa7fc4b059267b81f8cadc2",
   "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  },
   "sessions": {
     "s_66a9f15dc0d6be": {
       "agent_id": {
