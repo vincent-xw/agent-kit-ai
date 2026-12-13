@@ -10,6 +10,8 @@ packages/core/src/llm-client.test.ts
   h_a390bb826605cb 296,483,513,547,721-751
 packages/core/src/llm-client.ts
   h_a390bb826605cb 319,321-325,327-329,348,351,1101,1120,1138-1139,1169-1170,1220,1227
+packages/core/src/json-schema.ts
+  h_a390bb826605cb 34,45,59
 ---
 {
   "schema_version": "authorship/3.0.0",
