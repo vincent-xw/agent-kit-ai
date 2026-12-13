@@ -1,0 +1,30 @@
+examples/browser-extension-bff/package.json
+  h_a390bb826605cb 35
+packages/adapter-sqlite/package.json
+  h_a390bb826605cb 3,34
+packages/core/package.json
+  h_a390bb826605cb 3,31
+packages/core/src/harness.test.ts
+  h_a390bb826605cb 1199
+packages/core/src/harness.ts
+  h_a390bb826605cb 163-167,169,171-172,188-196
+packages/core/src/index.ts
+  h_a390bb826605cb 2
+packages/core/src/json-schema.test.ts
+  h_a390bb826605cb 100
+packages/core/src/json-schema.ts
+  h_a390bb826605cb 1,14-28,32-38,40-46,48-54,56-58,60-70,72,75-106,109-115,120-124,126-164,174,177
+pnpm-lock.yaml
+  h_a390bb826605cb 130-131,147-148,162-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "d904a7e2a55cc1a2fe2cfcbeee376a5a7b054a0a",
+  "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  }
+}
