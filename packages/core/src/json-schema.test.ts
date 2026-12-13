@@ -97,7 +97,7 @@ describe('toToolSchema', () => {
   })
 
   it('转换 record 为 additionalProperties', () => {
-    const schema = toToolSchema(toolWith(z.object({ meta: z.record(z.string()) })))
+    const schema = toToolSchema(toolWith(z.object({ meta: z.record(z.string(), z.string()) })))
     expect(schema.parameters).toMatchObject({
       properties: { meta: { type: 'object', additionalProperties: { type: 'string' } } },
     })

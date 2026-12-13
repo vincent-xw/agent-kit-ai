@@ -127,8 +127,8 @@ importers:
         specifier: ^4.8.5
         version: 4.13.3
       zod:
-        specifier: 3.24.4
-        version: 3.24.4
+        specifier: 4.2.1
+        version: 4.2.1
     devDependencies:
       '@yao-pkg/pkg':
         specifier: ^6.0.0
@@ -144,8 +144,8 @@ importers:
         version: link:../core
     devDependencies:
       zod:
-        specifier: 3.24.4
-        version: 3.24.4
+        specifier: 4.2.1
+        version: 4.2.1
 
   packages/bff-hono:
     dependencies:
@@ -159,8 +159,8 @@ importers:
   packages/core:
     dependencies:
       zod:
-        specifier: 3.24.4
-        version: 3.24.4
+        specifier: 4.2.1
+        version: 4.2.1
 
 packages:
 

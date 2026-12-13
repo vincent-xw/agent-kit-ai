@@ -160,10 +160,16 @@ export interface AgentHarness {
   }): Promise<HarnessResult>
 }
 
+/**
+ * 校验问题的最小结构。zod 4 的问题路径是 `PropertyKey[]`，宿主注入的运行期校验器给的是
+ * `(string | number)[]`，两者都落在这里；union 分支错误在 v4 用 `errors` 表达
+ * （v3 的 `unionErrors` 已随私有 _def 结构一起移除）。
+ */
 type ToolValidationIssue = {
-  path: Array<string | number>
+  path: PropertyKey[]
   code: string
-  unionErrors?: Array<{ issues: ToolValidationIssue[] }>
+  /** 每个联合分支各自的问题列表；discriminatedUnion 命中多个分支时为空。 */
+  errors?: ToolValidationIssue[][]
 }
 
 /** 仅保留有界字段路径与规则码，避免校验器将输入值或业务正文写入审计。 */
@@ -179,8 +185,15 @@ class ToolValidationError extends AgentKitError {
     while (pending.length > 0 && this.validationIssues.length < 20 && visited < 100) {
       const issue = pending.shift()!
       visited += 1
-      if (issue.code === 'invalid_union' && issue.unionErrors) {
-        pending.unshift(...issue.unionErrors.flatMap((error) => error.issues).slice(0, 100 - visited))
+      if (issue.code === 'invalid_union' && Array.isArray(issue.errors) && issue.errors.length > 0) {
+        // v4 的分支错误路径相对联合节点本身，必须补上联合节点的路径，
+        // 否则嵌套联合只能报出「某个值在某处不合法」，审计里定位不到字段。
+        pending.unshift(
+          ...issue.errors
+            .flat()
+            .slice(0, 100 - visited)
+            .map((branchIssue) => ({ ...branchIssue, path: [...issue.path, ...branchIssue.path] })),
+        )
         continue
       }
       const entry = {

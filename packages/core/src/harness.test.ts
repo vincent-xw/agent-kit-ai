@@ -1196,7 +1196,7 @@ describe('AgentHarness', () => {
       name: 'union_output', execution: 'server', input: z.object({}),
       output: z.union([
         z.object({ ok: z.literal(true), count: z.number() }),
-        z.object({ ok: z.literal(false), diagnostics: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }),
+        z.object({ ok: z.literal(false), diagnostics: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }),
       ]),
       execute: async () => ({ ok: false, diagnostics: { compatibilitySerial: undefined }, message: 'private-output-text' }),
     })
