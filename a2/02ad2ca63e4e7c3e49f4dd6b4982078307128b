@@ -1,0 +1,14 @@
+examples/agent-runtime-bff
+  h_a390bb826605cb 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "a202ad2ca63e4e7c3e49f4dd6b4982078307128b",
+  "prompts": {},
+  "humans": {
+    "h_a390bb826605cb": {
+      "author": "vincent-xw <7712289+vincent-xw@users.noreply.github.com>"
+    }
+  }
+}
