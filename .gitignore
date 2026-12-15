@@ -50,3 +50,7 @@ resources/
 .gitnexus/
 .superpowers/
 .dirac-cache/symbol-index.db
+
+# 真机复测 Agent 的临时证据目录与草稿报告（只留在本地，正式报告与证据另存交接目录）
+.testrun-*/
+.testrun-*.md
